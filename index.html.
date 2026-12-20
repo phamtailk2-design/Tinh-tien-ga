@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tính Tiền Gà" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Tính Tiền Gà</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --primary-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --pink: #db2777;
+      --pink-soft: #fce7f3;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0;
+    }
+
+    .btn-reset-all {
+      border: 1px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-btn.active[data-tab="trong"] {
+      color: var(--blue);
+    }
+
+    .tab-btn.active[data-tab="mai"] {
+      color: var(--pink);
+    }
+
+    .tab-btn.active[data-tab="summary"] {
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .weight-input {
+      flex: 1;
+      height: 52px;
+      font-size: 22px;
+      font-weight: 800;
+      padding: 0 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .weight-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-add {
+      height: 52px;
+      min-width: 96px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-add:active {
+      background: var(--primary-dark);
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .sync-btn {
+      border: none;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sync-btn.manual {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-box.highlight {
+      grid-column: span 2;
+      background: var(--primary-soft);
+      border: 1px solid #86efac;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-box.highlight .stat-val {
+      color: var(--primary-dark);
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-clear-type {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .entry-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 10px;
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .entry-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e5e7eb;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .entry-weight {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .entry-cages {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .btn-del {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .total-banner {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .total-banner .lbl {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.9;
+      text-transform: uppercase;
+    }
+
+    .total-banner .amt {
+      font-size: 28px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .btn-copy {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <h1 class="title">Tính Tiền Gà</h1>
+      <button class="btn-reset-all" id="btnResetAll">Làm mới tất cả</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="trong">Gà Trống</button>
+      <button class="tab-btn" data-tab="mai">Gà Mái</button>
+      <button class="tab-btn" data-tab="summary">Tổng kết</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB GÀ TRỐNG / GÀ MÁI -->
+    <section id="panel-type">
+      <div class="card">
+        <div class="card-title">
+          <span id="inputTitle">Nhập cân Gà Trống</span>
+          <span class="badge" id="nextCodeBadge">Mã #1</span>
+        </div>
+        <div class="input-row">
+          <input
+            type="number"
+            id="weightInput"
+            class="weight-input"
+            inputmode="decimal"
+            step="0.1"
+            placeholder="Ví dụ: 35.5"
+          />
+          <button class="btn-add" id="btnAddWeight">Thêm</button>
+        </div>
+        <div class="helper-note">
+          Tự tính lồng mỗi lần cân: ≤ 30 kg = 1 lồng • &gt; 30 kg = 2 lồng • &gt; 61 kg = 3 lồng
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Thông số tính toán</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>
+              Số lồng
+              <button class="sync-btn" id="btnToggleAutoCages" type="button">Tự động</button>
+            </label>
+            <input type="number" id="inputCages" inputmode="numeric" step="1" min="0" />
+          </div>
+          <div class="field">
+            <label>Số kg/lồng</label>
+            <input type="number" id="inputKgPerCage" inputmode="decimal" step="0.1" min="0" />
+          </div>
+          <div class="field">
+            <label>
+              Tổng Bì (kg)
+              <button class="sync-btn" id="btnToggleAutoTare" type="button">Tự động</button>
+            </label>
+            <input type="number" id="inputTare" inputmode="decimal" step="0.1" min="0" />
+          </div>
+          <div class="field">
+            <label>Hệ số trừ no</label>
+            <input type="number" id="inputNoFactor" inputmode="decimal" step="0.01" min="0" />
+          </div>
+          <div class="field">
+            <label>Số con/lồng</label>
+            <input type="number" id="inputBirdsPerCage" inputmode="numeric" step="1" min="0" placeholder="VD: 10" />
+          </div>
+          <div class="field">
+            <label>Đơn giá (đ/kg)</label>
+            <input type="number" id="inputPrice" inputmode="numeric" step="1000" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kết quả tạm tính</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tổng kg cân</div>
+            <div class="stat-val" id="statGross">0 kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Trừ bì (kg)</div>
+            <div class="stat-val" id="statTare">0 kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Cân thực sau trừ bì &amp; no</div>
+            <div class="stat-val" id="statNet">0 kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Bình quân (kg/con)</div>
+            <div class="stat-val" id="statAvg">-</div>
+          </div>
+          <div class="stat-box highlight">
+            <div class="stat-label">Thành tiền</div>
+            <div class="stat-val" id="statMoney">0 đ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <span class="card-title" style="margin:0;">Danh sách mã cân (<span id="entryCount">0</span>)</span>
+          <button class="btn-clear-type" id="btnClearType" type="button">Xóa hết loại này</button>
+        </div>
+        <div id="entryList" class="entry-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB TỔNG KẾT / HÓA ĐƠN -->
+    <section id="panel-summary" class="hidden">
+      <div class="total-banner">
+        <div class="lbl">Tổng cộng thanh toán</div>
+        <div class="amt" id="sumTotalMoney">0 đ</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Chi tiết bảng tính</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Gà Trống</th>
+              <th>Gà Mái</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+
+      <button class="btn-copy" id="btnCopyInvoice" type="button">Sao chép hóa đơn gửi Zalo</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmTitle">Xác nhận</h3>
+      <p id="confirmMessage">Bạn có chắc chắn muốn thực hiện?</p>
+      <div class="modal-actions">
+        <button class="btn-sm" id="btnCancelModal" type="button">Hủy</button>
+        <button class="btn-sm btn-del" id="btnOkModal" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tinh_tien_ga_v3";
+
+    function createDefaultGroup(defaultPrice) {
+      return {
+        weights: [],
+        cagesManual: false,
+        cages: 0,
+        kgPerCage: 5,
+        tareManual: false,
+        tare: 0,
+        noFactor: 0.98,
+        birdsPerCage: "",
+        price: defaultPrice
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        activeTab: "trong",
+        trong: createDefaultGroup(62000),
+        mai: createDefaultGroup(69000)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          activeTab: parsed.activeTab || "trong",
+          trong: Object.assign(createDefaultGroup(62000), parsed.trong || {}),
+          mai: Object.assign(createDefaultGroup(69000), parsed.mai || {})
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let editingIndex = null;
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn lưu trữ
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmCallback = onOk;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("open");
+      confirmCallback = null;
+    }
+
+    function inferCagesFromWeight(weight) {
+      if (weight > 61) return 3;
+      if (weight > 30) return 2;
+      return 1;
+    }
+
+    function formatNumber(n, decimals = 2) {
+      if (!isFinite(n)) return "0";
+      return Number(n.toFixed(decimals)).toLocaleString("vi-VN");
+    }
+
+    function formatMoney(n) {
+      if (!isFinite(n)) return "0 đ";
+      return Math.round(n).toLocaleString("vi-VN") + " đ";
+    }
+
+    function calcGroup(group) {
+      const gross = group.weights.reduce((sum, w) => sum + Number(w || 0), 0);
+      const autoCages = group.weights.reduce((sum, w) => sum + inferCagesFromWeight(Number(w || 0)), 0);
+      const cages = group.cagesManual ? Number(group.cages || 0) : autoCages;
+      const kgPerCage = Number(group.kgPerCage || 0);
+      const autoTare = cages * kgPerCage;
+      const tare = group.tareManual ? Number(group.tare || 0) : autoTare;
+      const noFactor = Number(group.noFactor || 0);
+      const netBeforeNo = Math.max(0, gross - tare);
+      const net = netBeforeNo * noFactor;
+      const birdsPerCage = Number(group.birdsPerCage || 0);
+      const totalBirds = cages * birdsPerCage;
+      const avg = totalBirds > 0 ? net / totalBirds : null;
+      const price = Number(group.price || 0);
+      const money = net * price;
+
+      return { gross, autoCages, cages, kgPerCage, autoTare, tare, noFactor, net, birdsPerCage, totalBirds, avg, price, money };
+    }
+
+    function render() {
+      const tab = state.activeTab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+
+      const isSummary = tab === "summary";
+      document.getElementById("panel-type").classList.toggle("hidden", isSummary);
+      document.getElementById("panel-summary").classList.toggle("hidden", !isSummary);
+
+      if (!isSummary) {
+        const group = state[tab];
+        const stats = calcGroup(group);
+        const label = tab === "trong" ? "Gà Trống" : "Gà Mái";
+
+        document.getElementById("inputTitle").textContent =
+          editingIndex !== null ? `Sửa mã #${editingIndex + 1} (${label})` : `Nhập cân ${label}`;
+        document.getElementById("nextCodeBadge").textContent =
+          editingIndex !== null ? `Đang sửa #${editingIndex + 1}` : `Mã #${group.weights.length + 1}`;
+        document.getElementById("btnAddWeight").textContent = editingIndex !== null ? "Lưu" : "Thêm";
+
+        const btnAutoCages = document.getElementById("btnToggleAutoCages");
+        btnAutoCages.textContent = group.cagesManual ? "Đang nhập tay" : "Tự động";
+        btnAutoCages.classList.toggle("manual", group.cagesManual);
+
+        const btnAutoTare = document.getElementById("btnToggleAutoTare");
+        btnAutoTare.textContent = group.tareManual ? "Đang nhập tay" : "Tự động";
+        btnAutoTare.classList.toggle("manual", group.tareManual);
+
+        const inputCages = document.getElementById("inputCages");
+        if (document.activeElement !== inputCages) inputCages.value = stats.cages;
+
+        const inputKgPerCage = document.getElementById("inputKgPerCage");
+        if (document.activeElement !== inputKgPerCage) inputKgPerCage.value = group.kgPerCage;
+
+        const inputTare = document.getElementById("inputTare");
+        if (document.activeElement !== inputTare) inputTare.value = Number(stats.tare.toFixed(2));
+
+        const inputNoFactor = document.getElementById("inputNoFactor");
+        if (document.activeElement !== inputNoFactor) inputNoFactor.value = group.noFactor;
+
+        const inputBirdsPerCage = document.getElementById("inputBirdsPerCage");
+        if (document.activeElement !== inputBirdsPerCage) inputBirdsPerCage.value = group.birdsPerCage;
+
+        const inputPrice = document.getElementById("inputPrice");
+        if (document.activeElement !== inputPrice) inputPrice.value = group.price;
+
+        document.getElementById("statGross").textContent = formatNumber(stats.gross) + " kg";
+        document.getElementById("statTare").textContent = formatNumber(stats.tare) + " kg";
+        document.getElementById("statNet").textContent = formatNumber(stats.net) + " kg";
+        document.getElementById("statAvg").textContent = stats.avg ? formatNumber(stats.avg, 2) + " kg" : "-";
+        document.getElementById("statMoney").textContent = formatMoney(stats.money);
+
+        document.getElementById("entryCount").textContent = group.weights.length;
+        const listEl = document.getElementById("entryList");
+        if (group.weights.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">Chưa có mã cân nào cho ${label}.</div>`;
+        } else {
+          listEl.innerHTML = group.weights
+            .map((w, idx) => {
+              const cagesForItem = inferCagesFromWeight(Number(w));
+              return `
+                <div class="entry-item">
+                  <div class="entry-left">
+                    <div class="entry-index">${idx + 1}</div>
+                    <div>
+                      <div class="entry-weight">${formatNumber(w)} kg</div>
+                      <div class="entry-cages">${cagesForItem} lồng</div>
+                    </div>
+                  </div>
+                  <div class="entry-actions">
+                    <button class="btn-sm btn-edit" data-edit="${idx}" type="button">Sửa</button>
+                    <button class="btn-sm btn-del" data-del="${idx}" type="button">Xóa</button>
+                  </div>
+                </div>
+              `;
+            })
+            .reverse()
+            .join("");
+        }
+      } else {
+        const t = calcGroup(state.trong);
+        const m = calcGroup(state.mai);
+        document.getElementById("sumTotalMoney").textContent = formatMoney(t.money + m.money);
+
+        const rows = [
+          ["Số lồng", t.cages, m.cages],
+          ["Tổng cân (kg)", formatNumber(t.gross), formatNumber(m.gross)],
+          ["Kg/lồng", formatNumber(t.kgPerCage), formatNumber(m.kgPerCage)],
+          ["Trừ bì (kg)", formatNumber(t.tare), formatNumber(m.tare)],
+          ["Hệ số trừ no", t.noFactor, m.noFactor],
+          ["Cân thực (kg)", formatNumber(t.net), formatNumber(m.net)],
+          ["Số con/lồng", t.birdsPerCage || "-", m.birdsPerCage || "-"],
+          ["Bình quân (kg/con)", t.avg ? formatNumber(t.avg, 2) : "-", m.avg ? formatNumber(m.avg, 2) : "-"],
+          ["Đơn giá", formatMoney(t.price), formatMoney(m.price)],
+          ["Thành tiền", formatMoney(t.money), formatMoney(m.money)]
+        ];
+
+        document.getElementById("summaryTableBody").innerHTML = rows
+          .map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`)
+          .join("");
+      }
+    }
+
+    function addOrUpdateWeight() {
+      const tab = state.activeTab;
+      if (tab === "summary") return;
+      const input = document.getElementById("weightInput");
+      const val = parseFloat(String(input.value).replace(",", "."));
+      if (isNaN(val) || val <= 0) {
+        showToast("Vui lòng nhập số kg hợp lệ");
+        input.focus();
+        return;
+      }
+
+      const group = state[tab];
+      if (editingIndex !== null) {
+        group.weights[editingIndex] = val;
+        showToast(`Đã sửa mã #${editingIndex + 1} (${inferCagesFromWeight(val)} lồng)`);
+        editingIndex = null;
+      } else {
+        group.weights.push(val);
+        showToast(`Đã thêm ${formatNumber(val)} kg (${inferCagesFromWeight(val)} lồng)`);
+      }
+
+      input.value = "";
+      saveState();
+      render();
+      input.focus();
+    }
+
+    // Event listeners
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        editingIndex = null;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("btnAddWeight").addEventListener("click", addOrUpdateWeight);
+    document.getElementById("weightInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addOrUpdateWeight();
+    });
+
+    document.getElementById("entryList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      const delBtn = e.target.closest("[data-del]");
+      const group = state[state.activeTab];
+
+      if (editBtn) {
+        const idx = Number(editBtn.dataset.edit);
+        editingIndex = idx;
+        const input = document.getElementById("weightInput");
+        input.value = group.weights[idx];
+        render();
+        input.focus();
+      } else if (delBtn) {
+        const idx = Number(delBtn.dataset.del);
+        openConfirm("Xóa mã cân", `Xóa mã #${idx + 1} (${formatNumber(group.weights[idx])} kg)?`, () => {
+          group.weights.splice(idx, 1);
+          if (editingIndex === idx) editingIndex = null;
+          saveState();
+          render();
+          showToast("Đã xóa mã cân");
+        });
+      }
+    });
+
+    document.getElementById("btnToggleAutoCages").addEventListener("click", () => {
+      const group = state[state.activeTab];
+      group.cagesManual = !group.cagesManual;
+      if (!group.cagesManual) group.cages = 0;
+      else group.cages = calcGroup(group).autoCages;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnToggleAutoTare").addEventListener("click", () => {
+      const group = state[state.activeTab];
+      group.tareManual = !group.tareManual;
+      if (!group.tareManual) group.tare = 0;
+      else group.tare = calcGroup(group).autoTare;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputCages").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.cagesManual = true;
+      group.cages = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputKgPerCage").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.kgPerCage = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputTare").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.tareManual = true;
+      group.tare = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputNoFactor").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.noFactor = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputBirdsPerCage").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.birdsPerCage = e.target.value === "" ? "" : parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputPrice").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.price = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnClearType").addEventListener("click", () => {
+      const label = state.activeTab === "trong" ? "Gà Trống" : "Gà Mái";
+      openConfirm("Xóa danh sách", `Xóa toàn bộ mã cân của ${label}?`, () => {
+        state[state.activeTab].weights = [];
+        editingIndex = null;
+        saveState();
+        render();
+        showToast(`Đã xóa danh sách ${label}`);
+      });
+    });
+
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      openConfirm("Làm mới tất cả", "Xóa toàn bộ dữ liệu Gà Trống và Gà Mái để cân lô mới?", () => {
+        state = createDefaultState();
+        editingIndex = null;
+        saveState();
+        render();
+        showToast("Đã làm mới toàn bộ");
+      });
+    });
+
+    document.getElementById("btnCopyInvoice").addEventListener("click", () => {
+      const t = calcGroup(state.trong);
+      const m = calcGroup(state.mai);
+      const now = new Date().toLocaleString("vi-VN");
+      const text = [
+        `HÓA ĐƠN TÍNH TIỀN GÀ (${now})`,
+        `------------------------`,
+        `GÀ TRỐNG: ${t.cages} lồng | Cân: ${formatNumber(t.gross)} kg | Bì: ${formatNumber(t.tare)} kg`,
+        `Thực tính (x${t.noFactor}): ${formatNumber(t.net)} kg x ${formatMoney(t.price)} = ${formatMoney(t.money)}`,
+        t.avg ? `Bình quân: ${formatNumber(t.avg, 2)} kg/con` : null,
+        `------------------------`,
+        `GÀ MÁI: ${m.cages} lồng | Cân: ${formatNumber(m.gross)} kg | Bì: ${formatNumber(m.tare)} kg`,
+        `Thực tính (x${m.noFactor}): ${formatNumber(m.net)} kg x ${formatMoney(m.price)} = ${formatMoney(m.money)}`,
+        m.avg ? `Bình quân: ${formatNumber(m.avg, 2)} kg/con` : null,
+        `------------------------`,
+        `TỔNG CỘNG: ${formatMoney(t.money + m.money)}`
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast("Đã sao chép hóa đơn"))
+          .catch(() => showToast("Không sao chép được, hãy thử lại"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Đã sao chép hóa đơn");
+      }
+    });
+
+    document.getElementById("btnCancelModal").addEventListener("click", closeConfirm);
+    document.getElementById("btnOkModal").addEventListener("click", () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>
